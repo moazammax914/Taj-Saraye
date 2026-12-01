@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_macros.html" import dietary_tags %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<section class="hero" aria-labelledby="hero-title">
+  <p class="eyebrow">Jhelum &middot; Punjab &middot; Pakistan</p>
+  <h1 id="hero-title">Seasonal cooking, <em>honestly done.</em></h1>
+  <p class="lead">Fire, spice and fresh local produce. European favourites and desi specials, cooked to order. Book a table, or order ahead for pick-up.</p>
+  <p class="cta-row">
+    <a class="btn" href="{{ url_for('main.reserve') }}">Book a table</a>
+    <a class="btn btn-outline" href="{{ url_for('main.menu') }}">Explore the menu</a>
+  </p>
+</section>
+
+<section aria-labelledby="cats-title" class="section">
+  <h2 id="cats-title">Browse by category</h2>
+  <ul class="card-grid cat-grid" role="list">
+    {% for c in all_categories %}
+    <li class="card"><h3><a href="{{ url_for('main.menu_category', slug=c.slug) }}">{{ c.name }}</a></h3><p class="muted">{{ c.items | selectattr('is_available') | list | length }} dishes</p></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section aria-labelledby="featured-title" class="section">
+  <h2 id="featured-title">Chef's signatures</h2>
+  <ul class="card-grid" role="list">
+    {% for item in featured %}
+    <li class="card">
+      <h3>{{ item.name }}</h3>
+      <p>{{ item.description }}</p>
+      <p class="price">{{ item.price_pence | gbp }}</p>
+      {{ dietary_tags(item) }}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="section feature-row" aria-labelledby="how-title">
+  <h2 id="how-title">Three ways to enjoy us</h2>
+  <div class="card-grid">
+    <article class="card"><h3>Dine in</h3><p>Reserve your table online in under a minute. We only show the times that are actually free.</p><a href="{{ url_for('main.reserve') }}">Reserve now</a></article>
+    <article class="card"><h3>Order ahead</h3><p>Build your order from the live menu and collect it hot, with no waiting.</p><a href="{{ url_for('main.menu') }}">Start an order</a></article>
+    <article class="card"><h3>Your account</h3><p>Track orders and manage bookings from one place.</p><a href="{{ url_for('auth.register') }}">Sign up</a></article>
+  </div>
+</section>
+{% endblock %}

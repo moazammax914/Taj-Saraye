@@ -1,0 +1,24 @@
+{% extends "admin/base.html" %}
+{% block title %}Messages{% endblock %}
+{% block admin_content %}
+<h1>Messages</h1>
+<nav class="chips" aria-label="Filter messages">
+  <a href="{{ url_for('admin.messages') }}" {% if not unread_only %}aria-current="true"{% endif %}>All</a>
+  <a href="{{ url_for('admin.messages', show='unread') }}" {% if unread_only %}aria-current="true"{% endif %}>Unread</a>
+</nav>
+{% if not messages %}<p class="empty">No messages to show.</p>{% else %}
+<ul class="msg-list" role="list">
+  {% for m in messages %}
+  <li class="card msg {{ 'msg-unread' if not m.is_read }}">
+    <h2 class="msg-head">{{ m.subject }} <span class="muted sm">from {{ m.name }}, {{ m.created_at | dt }}</span></h2>
+    <p>{{ m.message }}</p>
+    <p class="muted">{{ m.email }}{% if m.phone %} &middot; {{ m.phone }}{% endif %}</p>
+    <form method="post" action="{{ url_for('admin.message_read', msg_id=m.id) }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-small btn-outline" type="submit">{{ 'Mark as unread' if m.is_read else 'Mark as read' }}<span class="visually-hidden"> message from {{ m.name }}</span></button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}About us{% endblock %}
+{% block content %}
+<h1>About {{ restaurant_name }}</h1>
+
+<section class="section-sm" aria-labelledby="story-h">
+  <h2 id="story-h">Who we are</h2>
+  <p class="lead-sm">{{ restaurant_name }} is a restaurant in Jhelum, Punjab. We cook European favourites next to desi specials, make most things to order, and buy produce locally where we can. The room has ten tables, from tables for two up to a table for eight, so it works for a quiet dinner or a family gathering.</p>
+</section>
+
+<section class="section-sm" aria-labelledby="food-h">
+  <h2 id="food-h">What we cook</h2>
+  <p class="lead-sm">The menu is split into categories so you can find things quickly.</p>
+  <ul class="card-grid cat-grid" role="list">
+    {% for c in all_categories %}
+    <li class="card"><h3><a href="{{ url_for('main.menu_category', slug=c.slug) }}">{{ c.name }}</a></h3></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="section-sm" aria-labelledby="allergy-h">
+  <h2 id="allergy-h">Allergies and dietary needs</h2>
+  <p class="lead-sm">Every dish on the menu is tagged <abbr title="Vegetarian">V</abbr>, <abbr title="Vegan">VG</abbr> or <abbr title="Gluten free">GF</abbr> where it applies, and you can filter the menu by these tags. The tags are a guide only. If you have an allergy, please say so in the notes when you order or book, and tell your server on arrival.</p>
+</section>
+
+<section class="section-sm" aria-labelledby="visit-h">
+  <h2 id="visit-h">Plan your visit</h2>
+  <p class="lead-sm">We are open daily from 12:00 to 22:30. You can <a href="{{ url_for('main.reserve') }}">book a table online</a>, <a href="{{ url_for('main.menu') }}">order ahead for pick-up</a>, or <a href="{{ url_for('main.contact') }}">send us a message</a>.</p>
+</section>
+{% endblock %}

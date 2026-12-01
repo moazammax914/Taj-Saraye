@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_pill %}
+{% block title %}Order #{{ order.id }}{% endblock %}
+{% block content %}
+<h1>Order #{{ order.id }} {{ status_pill(order.status) }}</h1>
+<dl class="detail-list">
+  <dt>Placed</dt><dd>{{ order.created_at | dt }}</dd>
+  <dt>Type</dt><dd>{{ order.order_type.replace('_', ' ') }}{% if order.table_number %} (table {{ order.table_number }}){% endif %}</dd>
+  <dt>Customer</dt><dd>{{ order.user.name }}</dd>
+  {% if order.notes %}<dt>Notes</dt><dd>{{ order.notes }}</dd>{% endif %}
+</dl>
+<div class="table-wrap">
+<table class="data-table">
+  <caption class="visually-hidden">Items in this order</caption>
+  <thead><tr><th scope="col">Dish</th><th scope="col">Qty</th><th scope="col">Price</th><th scope="col">Total</th></tr></thead>
+  <tbody>
+  {% for l in order.lines %}
+    <tr><th scope="row">{{ l.item_name }}</th><td data-label="Qty">{{ l.quantity }}</td><td data-label="Price">{{ l.unit_price_pence | gbp }}</td><td data-label="Total">{{ l.line_total_pence | gbp }}</td></tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><th scope="row" colspan="3">Total</th><td><strong>{{ order.total_pence | gbp }}</strong></td></tr></tfoot>
+</table>
+</div>
+<p><a href="{{ url_for('main.my_orders') }}">&larr; All orders</a></p>
+{% endblock %}

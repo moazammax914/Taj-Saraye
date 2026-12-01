@@ -1,0 +1,56 @@
+{% extends "admin/base.html" %}
+{% from "_macros.html" import status_pill %}
+{% block title %}Dashboard{% endblock %}
+{% block admin_content %}
+<h1>Dashboard</h1>
+<ul class="stat-grid" role="list">
+  <li class="stat"><span class="stat-num">{{ stats.open_orders }}</span><span>Open orders</span></li>
+  <li class="stat"><span class="stat-num">{{ stats.orders_today }}</span><span>Orders today</span></li>
+  <li class="stat"><span class="stat-num">{{ stats.revenue_today | gbp }}</span><span>Revenue today</span></li>
+  <li class="stat"><span class="stat-num">{{ stats.reservations_today }}</span><span>Bookings today</span></li>
+  <li class="stat"><span class="stat-num">{{ stats.unread_messages }}</span><span>Unread messages</span></li>
+</ul>
+
+<section aria-labelledby="open-h" class="section-sm">
+  <h2 id="open-h">Kitchen queue</h2>
+  {% if not open_orders %}<p class="empty">No open orders. Nice and quiet.</p>{% else %}
+  <div class="table-wrap"><table class="data-table">
+    <caption class="visually-hidden">Open orders</caption>
+    <thead><tr><th scope="col">Order</th><th scope="col">Items</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Move to</th></tr></thead>
+    <tbody>
+    {% for o in open_orders %}
+      <tr>
+        <th scope="row"><a href="{{ url_for('main.order_detail', order_id=o.id) }}">#{{ o.id }}</a></th>
+        <td data-label="Items">{% for l in o.lines %}{{ l.quantity }}&times; {{ l.item_name }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+        <td data-label="Type">{{ o.order_type.replace('_',' ') }}{% if o.table_number %} #{{ o.table_number }}{% endif %}</td>
+        <td data-label="Status">{{ status_pill(o.status) }}</td>
+        <td data-label="Move to">
+          <form method="post" action="{{ url_for('admin.order_status', order_id=o.id) }}" class="row-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label class="visually-hidden" for="st-{{ o.id }}">New status for order {{ o.id }}</label>
+            <select id="st-{{ o.id }}" name="status">
+              {% for s in ['placed','preparing','ready','completed','cancelled'] %}<option value="{{ s }}" {{ 'selected' if s == o.status }}>{{ s }}</option>{% endfor %}
+            </select>
+            <button class="btn btn-small" type="submit">Save</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% endif %}
+</section>
+
+<section aria-labelledby="up-h" class="section-sm">
+  <h2 id="up-h">Upcoming bookings</h2>
+  {% if not upcoming %}<p class="empty">No upcoming bookings.</p>{% else %}
+  <div class="table-wrap"><table class="data-table">
+    <caption class="visually-hidden">Upcoming reservations</caption>
+    <thead><tr><th scope="col">When</th><th scope="col">Guest</th><th scope="col">Party</th><th scope="col">Table</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+    {% for r in upcoming %}
+      <tr><th scope="row">{{ r.starts_at | dt }}</th><td data-label="Guest">{{ r.guest_name }}</td><td data-label="Party">{{ r.party_size }}</td><td data-label="Table">{{ r.table.number if r.table else '-' }}</td><td data-label="Status">{{ status_pill(r.status) }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% endif %}
+</section>
+{% endblock %}

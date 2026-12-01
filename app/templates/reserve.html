@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Book a table{% endblock %}
+{% block content %}
+<h1>Book a table</h1>
+<p class="lead-sm">Choose a date and party size and we'll show only the times that are free. Bookings are held for {{ config.RESERVATION_MINUTES }} minutes of dining.</p>
+
+<form method="post" class="form-card" id="reserve-form" novalidate
+      data-availability-url="{{ url_for('main.api_availability') }}">
+  {{ form.hidden_tag() }}
+  <div class="grid-2">
+    {{ field(form.date, min=today, type="date") }}
+    {{ field(form.party_size, min=1, max=config.MAX_PARTY_SIZE) }}
+  </div>
+  {{ field(form.time, help="Pick a date and party size to refresh the available times.") }}
+  <p id="slot-status" class="muted" role="status" aria-live="polite"></p>
+  <div class="grid-2">
+    {{ field(form.guest_name, autocomplete="name") }}
+    {{ field(form.guest_phone, autocomplete="tel", type="tel") }}
+  </div>
+  {{ field(form.guest_email, autocomplete="email", type="email") }}
+  {{ field(form.notes, rows=3, maxlength=300) }}
+  {{ form.submit(class="btn") }}
+</form>
+{% endblock %}

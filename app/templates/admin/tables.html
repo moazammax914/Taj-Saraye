@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% block title %}Tables{% endblock %}
+{% block admin_content %}
+<div class="page-head"><h1>Dining tables</h1><a class="btn" href="{{ url_for('admin.table_new') }}">Add table</a></div>
+{% if not tables %}<p class="empty">No tables defined.</p>{% else %}
+<div class="table-wrap"><table class="data-table">
+  <caption class="visually-hidden">Dining tables</caption>
+  <thead><tr><th scope="col">Table</th><th scope="col">Seats</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+  <tbody>
+  {% for t in tables %}
+    <tr>
+      <th scope="row">Table {{ t.number }}</th>
+      <td data-label="Seats">{{ t.seats }}</td>
+      <td data-label="Status">{{ 'In service' if t.is_active else 'Out of service' }}</td>
+      <td data-label="Actions" class="actions">
+        <a href="{{ url_for('admin.table_edit', table_id=t.id) }}">Edit<span class="visually-hidden"> table {{ t.number }}</span></a>
+        <form method="post" action="{{ url_for('admin.table_delete', table_id=t.id) }}" class="inline-form" data-confirm="Remove table {{ t.number }}?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-link danger" type="submit">Delete<span class="visually-hidden"> table {{ t.number }}</span></button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody></table></div>
+{% endif %}
+{% endblock %}

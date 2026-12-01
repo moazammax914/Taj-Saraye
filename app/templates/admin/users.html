@@ -1,0 +1,32 @@
+{% extends "admin/base.html" %}
+{% block title %}Users{% endblock %}
+{% block admin_content %}
+<h1>Users</h1>
+<div class="table-wrap"><table class="data-table">
+  <caption class="visually-hidden">Registered users</caption>
+  <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Account</th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <th scope="row">{{ u.name }}</th>
+      <td data-label="Email">{{ u.email }}</td>
+      <td data-label="Role">
+        {% if u.id == current_user.id %}{{ u.role }} (you){% else %}
+        <form method="post" action="{{ url_for('admin.user_role', user_id=u.id) }}" class="row-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="visually-hidden" for="role-{{ u.id }}">Role for {{ u.name }}</label>
+          <select id="role-{{ u.id }}" name="role">{% for r in roles %}<option value="{{ r }}" {{ 'selected' if r == u.role }}>{{ r }}</option>{% endfor %}</select>
+          <button class="btn btn-small" type="submit">Save</button>
+        </form>{% endif %}
+      </td>
+      <td data-label="Account">
+        {% if u.id != current_user.id %}
+        <form method="post" action="{{ url_for('admin.user_toggle', user_id=u.id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-link {{ 'danger' if u.is_active_account }}" type="submit">{{ 'Disable' if u.is_active_account else 'Enable' }}<span class="visually-hidden"> {{ u.name }}</span></button>
+        </form>{% else %}Active{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody></table></div>
+{% endblock %}

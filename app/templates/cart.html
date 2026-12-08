@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Your order{% endblock %}
+{% block content %}
+<h1>Your order</h1>
+{% if not rows %}
+  <p class="empty">Your order is empty. <a href="{{ url_for('main.menu') }}">Browse the menu</a> to add dishes.</p>
+{% else %}
+<div class="table-wrap">
+  <table class="data-table">
+    <caption class="visually-hidden">Items in your order</caption>
+    <thead><tr><th scope="col">Dish</th><th scope="col">Price</th><th scope="col">Quantity</th><th scope="col">Total</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <th scope="row">{{ r.item.name }}</th>
+        <td data-label="Price">{{ r.item.price_pence | gbp }}</td>
+        <td data-label="Quantity">
+          <form method="post" action="{{ url_for('main.cart_update', item_id=r.item.id) }}" class="qty-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label class="visually-hidden" for="qty-{{ r.item.id }}">Quantity for {{ r.item.name }}</label>
+            <input id="qty-{{ r.item.id }}" class="qty-input" type="number" name="quantity" min="0" max="20" value="{{ r.quantity }}">
+            <button class="btn btn-small btn-outline" type="submit">Update</button>
+          </form>
+        </td>
+        <td data-label="Total">{{ r.line_total_pence | gbp }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><th scope="row" colspan="3">Order total</th><td><strong>{{ total | gbp }}</strong></td></tr></tfoot>
+  </table>
+</div>
+<p class="muted">Set a quantity of 0 to remove a dish.</p>
+<div class="cta-row">
+  <a class="btn" href="{{ url_for('main.checkout') }}">Continue to checkout</a>
+  <a class="btn btn-outline" href="{{ url_for('main.menu') }}">Add more dishes</a>
+  <form method="post" action="{{ url_for('main.cart_clear') }}" class="inline-form" data-confirm="Clear your whole order?">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-link danger" type="submit">Clear order</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

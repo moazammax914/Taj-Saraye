@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Booking confirmed{% endblock %}
+{% block content %}
+<section class="confirm-card" aria-labelledby="ok-title">
+  <h1 id="ok-title">You're booked in!</h1>
+  <p>Thanks, {{ res.guest_name }}. Your table is confirmed.</p>
+  <dl class="detail-list">
+    <dt>Reference</dt><dd>#{{ res.id }}</dd>
+    <dt>When</dt><dd>{{ res.starts_at | dt }}</dd>
+    <dt>Party size</dt><dd>{{ res.party_size }}</dd>
+    <dt>Table</dt><dd>{{ res.table.number if res.table else 'TBC' }}</dd>
+    {% if res.notes %}<dt>Requests</dt><dd>{{ res.notes }}</dd>{% endif %}
+  </dl>
+  <p class="muted">Please quote your reference if you need to change anything. Call 0121 000 0000.</p>
+  <a class="btn" href="{{ url_for('main.index') }}">Back to home</a>
+</section>
+{% endblock %}

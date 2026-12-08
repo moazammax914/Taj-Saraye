@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% block title %}Manage menu{% endblock %}
+{% block admin_content %}
+<div class="page-head">
+  <h1>Menu management</h1>
+  <p class="cta-row">
+    <a class="btn" href="{{ url_for('admin.menu_new') }}">Add dish</a>
+    <a class="btn btn-outline" href="{{ url_for('admin.category_new') }}">Add category</a>
+  </p>
+</div>
+{% for cat in categories %}
+<section aria-labelledby="c{{ cat.id }}" class="section-sm">
+  <div class="page-head">
+    <h2 id="c{{ cat.id }}">{{ cat.name }}</h2>
+    <p class="cta-row">
+      <a href="{{ url_for('admin.category_edit', cat_id=cat.id) }}">Rename</a>
+      <form method="post" action="{{ url_for('admin.category_delete', cat_id=cat.id) }}" class="inline-form" data-confirm="Delete category '{{ cat.name }}'?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-link danger" type="submit">Delete</button>
+      </form>
+    </p>
+  </div>
+  {% if not cat.items %}<p class="empty">No dishes in this category.</p>{% else %}
+  <div class="table-wrap"><table class="data-table">
+    <caption class="visually-hidden">Dishes in {{ cat.name }}</caption>
+    <thead><tr><th scope="col">Dish</th><th scope="col">Price</th><th scope="col">Availability</th><th scope="col">Actions</th></tr></thead>
+    <tbody>
+    {% for i in cat.items %}
+      <tr>
+        <th scope="row">{{ i.name }}</th>
+        <td data-label="Price">{{ i.price_pence | gbp }}</td>
+        <td data-label="Availability">{{ 'Available' if i.is_available else 'Sold out' }}</td>
+        <td data-label="Actions" class="actions">
+          <a href="{{ url_for('admin.menu_edit', item_id=i.id) }}">Edit<span class="visually-hidden"> {{ i.name }}</span></a>
+          <form method="post" action="{{ url_for('admin.menu_toggle', item_id=i.id) }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-link" type="submit">{{ 'Mark sold out' if i.is_available else 'Mark available' }}<span class="visually-hidden"> {{ i.name }}</span></button>
+          </form>
+          <form method="post" action="{{ url_for('admin.menu_delete', item_id=i.id) }}" class="inline-form" data-confirm="Delete '{{ i.name }}' permanently?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-link danger" type="submit">Delete<span class="visually-hidden"> {{ i.name }}</span></button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% endif %}
+</section>
+{% else %}
+<p class="empty">No categories yet. Add one to start building the menu.</p>
+{% endfor %}
+{% endblock %}

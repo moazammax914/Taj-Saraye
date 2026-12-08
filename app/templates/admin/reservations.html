@@ -1,0 +1,36 @@
+{% extends "admin/base.html" %}
+{% block title %}Reservations{% endblock %}
+{% block admin_content %}
+<h1>Reservations</h1>
+<nav class="chips" aria-label="Filter reservations">
+  <a href="{{ url_for('admin.reservations', scope='upcoming') }}" {% if scope == 'upcoming' %}aria-current="true"{% endif %}>Upcoming</a>
+  <a href="{{ url_for('admin.reservations', scope='all') }}" {% if scope == 'all' %}aria-current="true"{% endif %}>All</a>
+</nav>
+{% if not reservations %}<p class="empty">No reservations found.</p>{% else %}
+<div class="table-wrap"><table class="data-table">
+  <caption class="visually-hidden">Reservations</caption>
+  <thead><tr><th scope="col">When</th><th scope="col">Guest</th><th scope="col">Contact</th><th scope="col">Party</th><th scope="col">Table</th><th scope="col">Notes</th><th scope="col">Status</th></tr></thead>
+  <tbody>
+  {% for r in reservations %}
+    <tr>
+      <th scope="row">{{ r.starts_at | dt }}</th>
+      <td data-label="Guest">{{ r.guest_name }}</td>
+      <td data-label="Contact">{{ r.guest_phone }}<br><span class="muted">{{ r.guest_email }}</span></td>
+      <td data-label="Party">{{ r.party_size }}</td>
+      <td data-label="Table">{{ r.table.number if r.table else '-' }}</td>
+      <td data-label="Notes">{{ r.notes or '-' }}</td>
+      <td data-label="Status">
+        <form method="post" action="{{ url_for('admin.reservation_status', res_id=r.id) }}" class="row-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="visually-hidden" for="rs-{{ r.id }}">Status for reservation {{ r.id }}</label>
+          <select id="rs-{{ r.id }}" name="status">
+            {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == r.status }}>{{ s.replace('_',' ') }}</option>{% endfor %}
+          </select>
+          <button class="btn btn-small" type="submit">Save</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody></table></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_macros.html" import dietary_tags %}
+{% block title %}{{ active.name if active else 'Menu' }}{% endblock %}
+{% block content %}
+<h1>{{ active.name if active else 'Our menu' }}</h1>
+
+<nav class="chips menu-cats" aria-label="Menu categories">
+  <a href="{{ url_for('main.menu') }}" {% if not active %}aria-current="page"{% endif %}>All dishes</a>
+  {% for c in all_categories %}
+    <a href="{{ url_for('main.menu_category', slug=c.slug) }}" {% if active and active.id == c.id %}aria-current="page"{% endif %}>{{ c.name }}</a>
+  {% endfor %}
+</nav>
+
+<form class="filter-bar" method="get" action="{{ request.path }}" role="search" aria-label="Filter menu" id="menu-filter">
+  <div class="field">
+    <label for="q">Search dishes</label>
+    <input type="search" id="q" name="q" value="{{ q }}" maxlength="60" placeholder="e.g. lamb, mushroom">
+  </div>
+  <div class="field">
+    <label for="diet">Dietary need</label>
+    <select id="diet" name="diet">
+      <option value="">All dishes</option>
+      <option value="vegetarian" {{ 'selected' if diet == 'vegetarian' }}>Vegetarian</option>
+      <option value="vegan" {{ 'selected' if diet == 'vegan' }}>Vegan</option>
+      <option value="gluten_free" {{ 'selected' if diet == 'gluten_free' }}>Gluten free</option>
+    </select>
+  </div>
+  <button class="btn" type="submit">Apply</button>
+  {% if q or diet %}<a class="btn btn-outline" href="{{ request.path }}">Clear</a>{% endif %}
+</form>
+
+<p class="muted" id="menu-count" role="status" aria-live="polite">Showing {{ total }} dish{{ '' if total == 1 else 'es' }}.</p>
+<p class="muted legend"><abbr title="Vegetarian">V</abbr> vegetarian &middot; <abbr title="Vegan">VG</abbr> vegan &middot; <abbr title="Gluten free">GF</abbr> gluten free. Please tell us about allergies when ordering.</p>
+
+{% if not categories %}
+  <p class="empty">No dishes match your search. <a href="{{ url_for('main.menu') }}">See the full menu</a>.</p>
+{% endif %}
+
+{% for cat in categories %}
+<section class="menu-section" aria-labelledby="cat-{{ cat.id }}">
+  <h2 id="cat-{{ cat.id }}">{{ cat.name }}</h2>
+  <ul class="menu-list" role="list">
+    {% for item in by_cat[cat.id] %}
+    <li class="menu-item">
+      <div class="menu-item-body">
+        <h3>{{ item.name }}</h3>
+        <p>{{ item.description }}</p>
+        {{ dietary_tags(item) }}
+      </div>
+      <div class="menu-item-side">
+        <p class="price">{{ item.price_pence | gbp }}</p>
+        <form method="post" action="{{ url_for('main.cart_add', item_id=item.id) }}" class="add-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-small" type="submit" aria-label="Add {{ item.name }} to order">Add</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% endblock %}

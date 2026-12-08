@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Contact us{% endblock %}
+{% block content %}
+<h1>Contact us</h1>
+<div class="two-col">
+  <section class="form-card" aria-labelledby="msg-h">
+    <h2 id="msg-h">Send us a message</h2>
+    <form method="post" novalidate id="contact-form">
+      {{ form.hidden_tag() }}
+      {{ field(form.name, autocomplete="name") }}
+      {{ field(form.email, autocomplete="email", type="email") }}
+      {{ field(form.phone, autocomplete="tel", type="tel") }}
+      {{ field(form.subject) }}
+      {{ field(form.message, rows=5, maxlength=1000) }}
+      {{ form.submit(class="btn") }}
+    </form>
+  </section>
+  <aside class="summary" aria-labelledby="find-h">
+    <h2 id="find-h">Find us</h2>
+    <p><strong>{{ restaurant_name }}</strong><br>{{ restaurant_address | join('<br>' | safe) }}</p>
+    <p><strong>Phone</strong><br><a href="tel:{{ restaurant_phone | replace(' ', '') }}">{{ restaurant_phone }}</a></p>
+    <p><strong>Opening hours</strong><br>Open daily, 12:00 to 22:30</p>
+    <p class="muted">For a table, the <a href="{{ url_for('main.reserve') }}">booking page</a> is quickest because it shows live availability.</p>
+  </aside>
+</div>
+{% endblock %}

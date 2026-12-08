@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<section class="narrow" aria-labelledby="reg-title">
+  <h1 id="reg-title">Sign up</h1>
+  <form method="post" class="form-card" novalidate id="register-form">
+    {{ form.hidden_tag() }}
+    {{ field(form.name, autocomplete="name") }}
+    {{ field(form.email, autocomplete="email", type="email") }}
+    {{ field(form.phone, autocomplete="tel", type="tel") }}
+    {{ field(form.password, autocomplete="new-password", help="At least 8 characters, with a letter and a number.") }}
+    <p id="pw-strength" class="muted" aria-live="polite"></p>
+    {{ field(form.confirm, autocomplete="new-password") }}
+    {{ form.submit(class="btn btn-block") }}
+  </form>
+  <p>Already registered? <a href="{{ url_for('auth.login') }}">Log in</a>.</p>
+</section>
+{% endblock %}

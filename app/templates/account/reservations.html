@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_pill %}
+{% block title %}My bookings{% endblock %}
+{% block content %}
+<h1>My bookings</h1>
+{% if not reservations %}
+  <p class="empty">No bookings yet. <a href="{{ url_for('main.reserve') }}">Book a table</a>.</p>
+{% else %}
+<div class="table-wrap">
+<table class="data-table">
+  <caption class="visually-hidden">Your reservations</caption>
+  <thead><tr><th scope="col">Ref</th><th scope="col">When</th><th scope="col">Guests</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+  <tbody>
+  {% for r in reservations %}
+    <tr>
+      <th scope="row">#{{ r.id }}</th>
+      <td data-label="When">{{ r.starts_at | dt }}</td>
+      <td data-label="Guests">{{ r.party_size }}</td>
+      <td data-label="Status">{{ status_pill(r.status) }}</td>
+      <td data-label="Action">
+        {% if r.status in ('pending', 'confirmed') and r.starts_at > now %}
+        <form method="post" action="{{ url_for('main.cancel_reservation', res_id=r.id) }}" data-confirm="Cancel this booking?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-small btn-outline danger" type="submit">Cancel</button>
+        </form>
+        {% else %}&ndash;{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

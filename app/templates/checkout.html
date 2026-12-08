@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<h1>Checkout</h1>
+<div class="two-col">
+  <form method="post" class="form-card" novalidate id="checkout-form">
+    {{ form.hidden_tag() }}
+    {{ field(form.order_type) }}
+    <div id="table-field">
+      {{ field(form.table_number, help="Find the number on your table.", min=1, max=200) }}
+    </div>
+    {{ field(form.notes, rows=3, maxlength=300) }}
+    <p class="muted">Payment is taken at the restaurant when you collect or finish your meal.</p>
+    {{ form.submit(class="btn") }}
+  </form>
+  <aside class="summary" aria-labelledby="sum-title">
+    <h2 id="sum-title">Order summary</h2>
+    <ul class="plain">
+      {% for r in rows %}<li><span>{{ r.quantity }} &times; {{ r.item.name }}</span><span>{{ r.line_total_pence | gbp }}</span></li>{% endfor %}
+    </ul>
+    <p class="total"><span>Total</span> <strong>{{ total | gbp }}</strong></p>
+    <a href="{{ url_for('main.cart') }}">Edit order</a>
+  </aside>
+</div>
+{% endblock %}

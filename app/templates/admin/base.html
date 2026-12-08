@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-layout">
+  <nav class="admin-nav" aria-label="Back office">
+    <ul>
+      {% set ep = request.endpoint %}
+      <li><a href="{{ url_for('admin.dashboard') }}" {% if ep == 'admin.dashboard' %}aria-current="page"{% endif %}>Dashboard</a></li>
+      <li><a href="{{ url_for('admin.orders') }}" {% if ep == 'admin.orders' %}aria-current="page"{% endif %}>Orders</a></li>
+      <li><a href="{{ url_for('admin.reservations') }}" {% if ep == 'admin.reservations' %}aria-current="page"{% endif %}>Reservations</a></li>
+      <li><a href="{{ url_for('admin.messages') }}" {% if ep == 'admin.messages' %}aria-current="page"{% endif %}>Messages</a></li>
+      {% if current_user.is_admin %}
+      <li><a href="{{ url_for('admin.menu_list') }}" {% if ep == 'admin.menu_list' %}aria-current="page"{% endif %}>Menu</a></li>
+      <li><a href="{{ url_for('admin.tables') }}" {% if ep == 'admin.tables' %}aria-current="page"{% endif %}>Tables</a></li>
+      <li><a href="{{ url_for('admin.users') }}" {% if ep == 'admin.users' %}aria-current="page"{% endif %}>Users</a></li>
+      <li><a href="{{ url_for('admin.reports') }}" {% if ep == 'admin.reports' %}aria-current="page"{% endif %}>Reports</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  <div class="admin-content">
+    {% block admin_content %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

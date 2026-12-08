@@ -1,0 +1,35 @@
+{# Accessible form field: label + control + help/error linked with aria-describedby #}
+{% macro field(f, help=None) %}
+  {% set err_id = f.id ~ '-error' %}
+  <div class="field{% if f.errors %} has-error{% endif %}">
+    {% if f.type == 'BooleanField' %}
+      <label class="check">{{ f(**kwargs) }} {{ f.label.text }}</label>
+    {% else %}
+      {{ f.label }}
+      {% if f.type == 'SelectField' %}
+        {{ f(aria_describedby=err_id if f.errors else None, aria_invalid='true' if f.errors else None, **kwargs) }}
+      {% else %}
+        {{ f(aria_describedby=(err_id if f.errors else (f.id ~ '-help' if help else None)),
+             aria_invalid='true' if f.errors else None, **kwargs) }}
+      {% endif %}
+    {% endif %}
+    {% if help and not f.errors %}<p class="help" id="{{ f.id }}-help">{{ help }}</p>{% endif %}
+    {% if f.errors %}
+      <p class="error-text" id="{{ err_id }}" role="alert">{{ f.errors | join(' ') }}</p>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro dietary_tags(item) %}
+  <ul class="tags" aria-label="Dietary information">
+    {% if item.is_vegan %}<li class="tag tag-vegan"><abbr title="Vegan">VG</abbr></li>
+    {% elif item.is_vegetarian %}<li class="tag tag-veg"><abbr title="Vegetarian">V</abbr></li>{% endif %}
+    {% if item.is_gluten_free %}<li class="tag tag-gf"><abbr title="Gluten free">GF</abbr></li>{% endif %}
+  </ul>
+{% endmacro %}
+
+{% macro status_pill(status) %}
+  <span class="pill pill-{{ status }}">{{ status.replace('_', ' ') }}</span>
+{% endmacro %}

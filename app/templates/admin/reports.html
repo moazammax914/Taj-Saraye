@@ -1,0 +1,33 @@
+{% extends "admin/base.html" %}
+{% block title %}Reports{% endblock %}
+{% block admin_content %}
+<h1>Sales report <span class="muted sm">last 7 days</span></h1>
+<ul class="stat-grid" role="list">
+  <li class="stat"><span class="stat-num">{{ total_revenue | gbp }}</span><span>Revenue</span></li>
+  <li class="stat"><span class="stat-num">{{ total_orders }}</span><span>Orders</span></li>
+</ul>
+
+<h2>Daily revenue</h2>
+<div class="table-wrap"><table class="data-table">
+  <caption class="visually-hidden">Revenue per day</caption>
+  <thead><tr><th scope="col">Day</th><th scope="col">Orders</th><th scope="col">Revenue</th><th scope="col">Relative to best day</th></tr></thead>
+  <tbody>
+  {% for d in daily %}
+    <tr>
+      <th scope="row">{{ d.date.strftime('%a %d %b') }}</th>
+      <td data-label="Orders">{{ d.orders }}</td>
+      <td data-label="Revenue">{{ d.revenue | gbp }}</td>
+      <td data-label="Relative"><meter min="0" max="100" value="{{ d.pct }}" aria-label="{{ d.pct }} percent of best day">{{ d.pct }}%</meter></td>
+    </tr>
+  {% endfor %}
+  </tbody></table></div>
+
+<h2>Best sellers</h2>
+{% if not top %}<p class="empty">No sales yet.</p>{% else %}
+<div class="table-wrap"><table class="data-table">
+  <caption class="visually-hidden">Top selling dishes</caption>
+  <thead><tr><th scope="col">Dish</th><th scope="col">Sold</th><th scope="col">Revenue</th></tr></thead>
+  <tbody>{% for name, qty, rev in top %}<tr><th scope="row">{{ name }}</th><td data-label="Sold">{{ qty }}</td><td data-label="Revenue">{{ rev | gbp }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+{% endblock %}
